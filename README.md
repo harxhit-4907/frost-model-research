@@ -130,8 +130,9 @@ this doesn't get silently fed into a dew-point formula at the wrong scale.
 - [x] **Tier 3 (India) dataset and first model shipped** (proof of concept, rule-derived labels):
       `data/processed/india_tier3.csv.gz` (62,665 station-days, 19 GSOD stations, next-day Tmin <= 4 C
       labels, season split), `models/india_v1_*` (CatBoost + a numpy-only logistic-regression JSON).
-      On held-out winters 2018-2024: Peirce skill about 0.85 vs 0.80 for a tuned persistence rule; the
-      gain is real but modest and comes from fewer false alarms, not better cold-night accuracy.
+      On held-out winters 2018-2024: Peirce skill about 0.85 vs 0.82 for the strongest baseline
+      (climatology + persisted anomaly) and 0.80 for tuned persistence; the gain is real but modest and
+      comes from fewer false alarms, not better cold-night accuracy.
       Temperature + humidity suffice (pressure and wind add nothing detectable). Full write-up:
       `reports/india_tier3_results.md`; dataset documentation: `reports/india_dataset_card.md`
 - [ ] Abohar-specific gridded dataset and calibrated threshold (needs NASA POWER pull; evidence in

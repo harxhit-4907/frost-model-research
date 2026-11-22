@@ -161,20 +161,19 @@ def main():
     print("\nTEST, nominal thresholds (4 C / p=0.5):")
     print(comp[comp["rule"] == "nominal"].drop(columns=["rule", "val_pss_at_thr", "inside_best_CI"]).to_string(index=False), flush=True)
 
-    # paired differences versus the strongest baseline, on the same blocks
-    base_name = max(["Persistence", "Climatology+persisted anomaly"],
-                    key=lambda n: comp[(comp.method == n) & (comp.rule == "val-tuned")]["pss"].iloc[0])
+    # paired differences versus EACH baseline, on the same blocks (the strongest baseline is not assumed)
     diffs = []
-    for name in methods:
-        if name == base_name:
-            continue
-        lo, hi = bootstrap_diff_ci(bcs[(name, "val-tuned")], bcs[(base_name, "val-tuned")], B=B)
-        pt = (comp[(comp.method == name) & (comp.rule == "val-tuned")]["pss"].iloc[0]
-              - comp[(comp.method == base_name) & (comp.rule == "val-tuned")]["pss"].iloc[0])
-        diffs.append({"method": name, f"PSS minus {base_name}": r(pt), "ci_lo": r(lo), "ci_hi": r(hi),
-                      "significant": bool(lo > 0 or hi < 0)})
+    for base_name in ("Persistence", "Climatology+persisted anomaly"):
+        base_pss = comp[(comp.method == base_name) & (comp.rule == "val-tuned")]["pss"].iloc[0]
+        for name in methods:
+            if name == base_name:
+                continue
+            lo, hi = bootstrap_diff_ci(bcs[(name, "val-tuned")], bcs[(base_name, "val-tuned")], B=B)
+            pt = comp[(comp.method == name) & (comp.rule == "val-tuned")]["pss"].iloc[0] - base_pss
+            diffs.append({"method": name, "baseline": base_name, "PSS difference": r(pt), "ci_lo": r(lo),
+                          "ci_hi": r(hi), "significant": bool(lo > 0 or hi < 0)})
     diffs = pd.DataFrame(diffs)
-    print(f"\nPaired PSS difference vs strongest baseline ({base_name}):\n{diffs.to_string(index=False)}", flush=True)
+    print(f"\nPaired PSS difference vs each baseline:\n{diffs.to_string(index=False)}", flush=True)
 
     # paired differences versus CatBoost (the model that ships): can the strong models be ranked?
     vs_cb = []
@@ -281,7 +280,7 @@ def main():
         + md(comp[comp.rule == "val-tuned"].drop(columns=["rule"])),
         "## Same, nominal thresholds (4 C for regressors, p = 0.5 for the classifier)\n\n"
         + md(comp[comp.rule == "nominal"].drop(columns=["rule", "val_pss_at_thr", "inside_best_CI"])),
-        f"## Paired Peirce-skill difference vs strongest baseline ({base_name})\n\n" + md(diffs),
+        "## Paired Peirce-skill difference vs each baseline\n\n" + md(diffs),
         "## Paired Peirce-skill difference vs CatBoost (the shipped model)\n\n" + md(vs_cb),
         f"## Per-station TEST results (CatBoost, threshold {cb_thr:g})\n\n" + md(per),
         "## Sensor ablation (LightGBM; rows with pressure and wind present; common threshold)\n\n" + md(ab),

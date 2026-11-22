@@ -14,7 +14,7 @@
 
 ## Headline
 
-On held-out winters (2018-2024) at 15 stations, tree models forecast the rule's next-day cold nights (Tmin <= 4 C) with Peirce skill about 0.85, against 0.80 for a persistence rule whose alert threshold is tuned the same way. The gain is real (+0.02 to +0.05, paired intervals exclude zero) but modest. It comes from raising fewer false alarms at about the same detection rate, **not** from predicting cold-night temperatures better: error on cold nights is about 1.4 C for every method, persistence included. At the operating point that maximises Peirce skill, roughly three of four alerts are false.
+On held-out winters (2018-2024) at 15 stations, tree models forecast the rule's next-day cold nights (Tmin <= 4 C) with Peirce skill about 0.85. The strongest baseline, climatology plus persisted anomaly, scores 0.82, and persistence 0.80, with alert thresholds tuned the same way. Over the strongest baseline the gain is +0.02 to +0.03 for CatBoost, XGBoost and Random Forest (paired intervals exclude zero); logistic regression and LightGBM cannot be distinguished from it. The gain comes from raising fewer false alarms at about the same detection rate, **not** from predicting cold-night temperatures better: error on cold nights is about 1.4 C for every method. At the operating point that maximises Peirce skill, roughly three of four alerts are false.
 
 ## Setup
 
@@ -29,16 +29,16 @@ On held-out winters (2018-2024) at 15 stations, tree models forecast the rule's 
 | method | alert thr | mae | POD | POFD | precision | PSS [95% CI] | alerts |
 |---|---|---|---|---|---|---|---|
 | Persistence | 7.25 | 1.318 | 0.972 | 0.175 | 0.171 | 0.797 [0.775, 0.819] | 2467 |
-| Climatology+persisted anomaly | 6.25 |  | 0.859 | 0.0922 | 0.257 | 0.767 [0.691, 0.827] | 1450 |
+| Climatology+persisted anomaly | 6.75 | 1.31 | 0.952 | 0.1344 | 0.208 | 0.817 [0.791, 0.841] | 1983 |
 | Logistic regression (classifier) | 0.36 |  | 0.982 | 0.1515 | 0.194 | 0.830 [0.808, 0.851] | 2196 |
-| RandomForest | 7.0 | 1.071 | 0.986 | 0.15 | 0.196 | 0.836 [0.815, 0.855] | 2181 |
+| RandomForest | 7.0 | 1.07 | 0.986 | 0.1498 | 0.196 | 0.836 [0.816, 0.856] | 2179 |
 | XGBoost | 6.5 | 1.067 | 0.958 | 0.1124 | 0.24 | 0.846 [0.821, 0.868] | 1729 |
 | LightGBM | 7.25 | 1.07 | 0.988 | 0.17 | 0.177 | 0.818 [0.797, 0.840] | 2416 |
 | CatBoost | 6.5 | 1.073 | 0.963 | 0.1142 | 0.238 | 0.849 [0.825, 0.872] | 1752 |
 
 Regressors alert when predicted Tmin <= the threshold; the classifier alerts when probability >= its threshold (0.36).
 
-**What the models add.** Against persistence, paired Peirce differences are CatBoost +0.052 [0.038, 0.064], XGBoost +0.049 [0.032, 0.065], Random Forest +0.039 [0.026, 0.052], logistic regression +0.033 [0.019, 0.047], LightGBM +0.021 [0.008, 0.037]. CatBoost raises 1,752 alerts to persistence's 2,467 while detecting roughly 4 fewer of the 433 cold nights (about 715 fewer alert-days, -29%). Mean absolute error falls from 1.318 C to 1.073 C overall, but on cold nights it is 1.409 C (persistence) vs 1.392 C (CatBoost): no real change. Climatology plus persisted anomaly is not better than persistence (-0.030, interval includes zero).
+**What the models add.** Against persistence, paired Peirce differences are CatBoost +0.052 [0.038, 0.064], XGBoost +0.049 [0.032, 0.065], Random Forest +0.039 [0.026, 0.053], logistic regression +0.033 [0.019, 0.047], LightGBM +0.021 [0.008, 0.037]. Climatology plus persisted anomaly is itself better than persistence (+0.020 [0.007, 0.032]), so it is the fairer yardstick. Against it, CatBoost (+0.032 [0.017, 0.046]), XGBoost (+0.029 [0.011, 0.046]) and Random Forest (+0.019 [0.005, 0.035]) remain significant, while logistic regression (+0.013 [-0.003, 0.029]) and LightGBM (+0.001 [-0.014, 0.019]) do not. CatBoost raises 1,752 alerts against 1,983 for the climatology baseline and 2,467 for persistence, at a similar detection rate (POD 0.963, 0.952, 0.972). Mean absolute error falls from about 1.31 C (both baselines) to 1.07 C overall, but on cold nights it is about 1.4 C for every method, so the models do not forecast the cold tail itself better.
 
 **Which model.** Paired against CatBoost: XGBoost -0.003 [-0.016, 0.007] and Random Forest -0.013 [-0.026, 0.003] are not distinguishable; logistic regression -0.019 [-0.031, -0.004] and LightGBM -0.031 [-0.045, -0.011] are slightly but distinguishably lower. CatBoost is shipped because it has the highest point estimate and the repo already has its export path, **not** because it is shown to beat XGBoost or Random Forest. Logistic regression is exported as dependency-free JSON for a Pi that cannot run CatBoost, at a cost of about 0.02 Peirce skill.
 

@@ -103,7 +103,15 @@ def climatology_table(train, smooth=15):
     t = d.groupby(["STATION", "dos"])["target_tmin_c"].mean().unstack("dos")
     t = t.reindex(columns=range(SEASON_DAYS))
     t = t.T.rolling(smooth, center=True, min_periods=max(3, smooth // 3)).mean().T
-    return t.ffill(axis=1).bfill(axis=1)
+    t = t.ffill(axis=1).bfill(axis=1)
+    # A station with no usable training rows (e.g. Ganganagar: its explicit minima start late) would get an
+    # all-NaN climatology, so its predictions would be NaN and silently count as "no alert", which makes the
+    # baseline look worse than it is. Fall back to the pooled climatology of the other stations. Station level
+    # cancels in (clim(tomorrow) - clim(today)), so only the seasonal tendency is borrowed.
+    pooled = t.mean(axis=0, skipna=True)
+    empty = t.isna().all(axis=1)
+    t.loc[empty] = pooled.to_numpy()
+    return t
 
 
 def climatology_persistence_predict(clim, df):
@@ -115,4 +123,7 @@ def climatology_persistence_predict(clim, df):
     dos = day_of_season(df["DATE"], df["season"])
     c_today = arr[pos, np.clip(dos, 0, SEASON_DAYS - 1)]
     c_tomorrow = arr[pos, np.clip(dos + 1, 0, SEASON_DAYS - 1)]
-    return c_tomorrow + (df["tmin_c"].to_numpy() - c_today)
+    pred = c_tomorrow + (df["tmin_c"].to_numpy() - c_today)
+    if np.isnan(pred).any():
+        raise ValueError(f"{int(np.isnan(pred).sum())} NaN climatology predictions; a NaN would silently count as 'no alert'")
+    return pred
