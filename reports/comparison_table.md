@@ -139,13 +139,14 @@ validation, 95% block-bootstrap CIs). Full results, limitations and the sensor a
 | Method | Alert threshold | Peirce skill [95% CI] | POD | POFD | Alerts |
 |---|---|---|---|---|---|
 | Persistence (tuned threshold) | 7.25 C | 0.797 [0.775, 0.819] | 0.972 | 0.175 | 2,467 |
+| Climatology + persisted anomaly (strongest baseline) | 6.75 C | 0.817 [0.791, 0.841] | 0.952 | 0.134 | 1,983 |
 | CatBoost | 6.5 C | 0.849 [0.825, 0.872] | 0.963 | 0.114 | 1,752 |
-| XGBoost | 6.5 C | 0.846 | 0.958 | | |
-| Logistic regression (class-weighted) | p >= 0.36 | 0.830 | | | |
+| XGBoost | 6.5 C | 0.846 [0.821, 0.868] | 0.958 | 0.112 | 1,729 |
+| Logistic regression (class-weighted) | p >= 0.36 | 0.830 [0.808, 0.851] | 0.982 | 0.151 | 2,196 |
 
-CatBoost, XGBoost and Random Forest are statistically tied; the models beat tuned persistence by +0.02 to +0.05
-(paired intervals exclude zero) via fewer false alarms, not better cold-night error (MAE on cold nights ~1.4 C for
-all). The Basel finding (classifier recall above threshold-rule recall) did **not** reverse at rare prevalence:
+CatBoost, XGBoost and Random Forest are statistically tied; the models beat tuned persistence by +0.02 to +0.05 and the stronger climatology baseline by +0.02 to +0.03
+(CatBoost, XGBoost, Random Forest; paired intervals exclude zero) via fewer false alarms, not better cold-night
+error (MAE on cold nights ~1.4 C for all). The Basel finding (classifier recall above threshold-rule recall) did **not** reverse at rare prevalence:
 at nominal thresholds the classifier still has far higher recall; after validation tuning the gap disappears.
 
 ## Literature reference points (not directly comparable — different

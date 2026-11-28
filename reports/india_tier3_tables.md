@@ -3,9 +3,9 @@
 | method | threshold | mae | rmse | mae_cold | pod | pofd | pss | pss_lo | pss_hi | precision | alerts | events | val_pss_at_thr | inside_best_CI |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Persistence | 7.25 | 1.318 | 1.716 | 1.409 | 0.972 | 0.175 | 0.797 | 0.775 | 0.819 | 0.171 | 2467 | 433 | 0.82 | False |
-| Climatology+persisted anomaly | 6.25 |  |  |  | 0.859 | 0.0922 | 0.767 | 0.691 | 0.827 | 0.257 | 1450 | 433 | 0.682 | False |
+| Climatology+persisted anomaly | 6.75 | 1.31 | 1.707 | 1.409 | 0.952 | 0.1344 | 0.817 | 0.791 | 0.841 | 0.208 | 1983 | 433 | 0.81 | False |
 | Logistic regression (classifier) | 0.36 |  |  |  | 0.982 | 0.1515 | 0.83 | 0.808 | 0.851 | 0.194 | 2196 | 433 | 0.842 | True |
-| RandomForest | 7.0 | 1.071 | 1.398 | 1.415 | 0.986 | 0.15 | 0.836 | 0.815 | 0.855 | 0.196 | 2181 | 433 | 0.824 | True |
+| RandomForest | 7.0 | 1.07 | 1.397 | 1.414 | 0.986 | 0.1498 | 0.836 | 0.816 | 0.856 | 0.196 | 2179 | 433 | 0.827 | True |
 | XGBoost | 6.5 | 1.067 | 1.396 | 1.385 | 0.958 | 0.1124 | 0.846 | 0.821 | 0.868 | 0.24 | 1729 | 433 | 0.823 | True |
 | LightGBM | 7.25 | 1.07 | 1.396 | 1.394 | 0.988 | 0.17 | 0.818 | 0.797 | 0.84 | 0.177 | 2416 | 433 | 0.824 | False |
 | CatBoost | 6.5 | 1.073 | 1.401 | 1.392 | 0.963 | 0.1142 | 0.849 | 0.825 | 0.872 | 0.238 | 1752 | 433 | 0.83 | True |
@@ -15,30 +15,36 @@
 | method | threshold | mae | rmse | mae_cold | pod | pofd | pss | pss_lo | pss_hi | precision | alerts | events |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Persistence | 4.0 | 1.318 | 1.716 | 1.409 | 0.591 | 0.0164 | 0.575 | 0.522 | 0.624 | 0.571 | 448 | 433 |
-| Climatology+persisted anomaly | 4.0 |  |  |  | 0.524 | 0.0144 | 0.51 | 0.433 | 0.568 | 0.575 | 395 | 433 |
+| Climatology+persisted anomaly | 4.0 | 1.31 | 1.707 | 1.409 | 0.559 | 0.0157 | 0.543 | 0.492 | 0.589 | 0.568 | 426 | 433 |
 | Logistic regression (classifier) | 0.5 |  |  |  | 0.965 | 0.1161 | 0.849 | 0.826 | 0.87 | 0.235 | 1775 | 433 |
-| RandomForest | 4.0 | 1.071 | 1.398 | 1.415 | 0.43 | 0.0077 | 0.422 | 0.344 | 0.497 | 0.674 | 276 | 433 |
+| RandomForest | 4.0 | 1.07 | 1.397 | 1.414 | 0.43 | 0.0076 | 0.422 | 0.345 | 0.497 | 0.676 | 275 | 433 |
 | XGBoost | 4.0 | 1.067 | 1.396 | 1.385 | 0.471 | 0.0092 | 0.462 | 0.386 | 0.529 | 0.656 | 311 | 433 |
 | LightGBM | 4.0 | 1.07 | 1.396 | 1.394 | 0.49 | 0.0093 | 0.48 | 0.407 | 0.545 | 0.66 | 321 | 433 |
 | CatBoost | 4.0 | 1.073 | 1.401 | 1.392 | 0.48 | 0.0079 | 0.473 | 0.4 | 0.542 | 0.693 | 300 | 433 |
 
-## Paired Peirce-skill difference vs strongest baseline (Persistence)
+## Paired Peirce-skill difference vs each baseline
 
-| method | PSS minus Persistence | ci_lo | ci_hi | significant |
-|---|---|---|---|---|
-| Climatology+persisted anomaly | -0.03 | -0.105 | 0.025 | False |
-| Logistic regression (classifier) | 0.033 | 0.019 | 0.047 | True |
-| RandomForest | 0.039 | 0.026 | 0.052 | True |
-| XGBoost | 0.049 | 0.032 | 0.065 | True |
-| LightGBM | 0.021 | 0.008 | 0.037 | True |
-| CatBoost | 0.052 | 0.038 | 0.064 | True |
+| method | baseline | PSS difference | ci_lo | ci_hi | significant |
+|---|---|---|---|---|---|
+| Climatology+persisted anomaly | Persistence | 0.02 | 0.007 | 0.032 | True |
+| Logistic regression (classifier) | Persistence | 0.033 | 0.019 | 0.047 | True |
+| RandomForest | Persistence | 0.039 | 0.026 | 0.053 | True |
+| XGBoost | Persistence | 0.049 | 0.032 | 0.065 | True |
+| LightGBM | Persistence | 0.021 | 0.008 | 0.037 | True |
+| CatBoost | Persistence | 0.052 | 0.038 | 0.064 | True |
+| Persistence | Climatology+persisted anomaly | -0.02 | -0.032 | -0.007 | True |
+| Logistic regression (classifier) | Climatology+persisted anomaly | 0.013 | -0.003 | 0.029 | False |
+| RandomForest | Climatology+persisted anomaly | 0.019 | 0.005 | 0.035 | True |
+| XGBoost | Climatology+persisted anomaly | 0.029 | 0.011 | 0.046 | True |
+| LightGBM | Climatology+persisted anomaly | 0.001 | -0.014 | 0.019 | False |
+| CatBoost | Climatology+persisted anomaly | 0.032 | 0.017 | 0.046 | True |
 
 ## Paired Peirce-skill difference vs CatBoost (the shipped model)
 
 | method | PSS minus CatBoost | ci_lo | ci_hi | distinguishable |
 |---|---|---|---|---|
 | Logistic regression (classifier) | -0.019 | -0.031 | -0.004 | True |
-| RandomForest | -0.013 | -0.026 | 0.003 | False |
+| RandomForest | -0.013 | -0.025 | 0.003 | False |
 | XGBoost | -0.003 | -0.016 | 0.007 | False |
 | LightGBM | -0.031 | -0.045 | -0.011 | True |
 

@@ -90,3 +90,27 @@ def test_day_of_season_and_climatology_persistence_exactly_recovers_a_seasonal_c
     test = d[(d["season"] == 2004) & (d["DATE"] >= "2004-11-04") & (d["DATE"] < "2005-03-30")]
     pred = climatology_persistence_predict(clim, test)
     assert np.allclose(pred, test["target_tmin_c"].to_numpy(), atol=0.05)
+
+
+def test_station_without_training_data_gets_pooled_climatology_not_nan():
+    # Station B has no training rows. Its predictions used to be NaN (= silently "no alert").
+    rows = []
+    for st, season in (("A", 2000), ("A", 2001)):
+        days = pd.date_range(f"{season}-11-01", f"{season + 1}-03-31")
+        dos = np.arange(len(days))
+        rows.append(pd.DataFrame({"STATION": st, "season": season, "DATE": days,
+                                  "target_date": days + pd.Timedelta(days=1), "tmin_c": 15 - 0.08 * dos,
+                                  "target_tmin_c": 15 - 0.08 * (dos + 1)}))
+    train = pd.concat(rows)
+    clim = climatology_table(train, smooth=3)
+    days = pd.date_range("2005-11-04", "2006-03-30")
+    other = pd.DataFrame({"STATION": "B", "season": 2005, "DATE": days, "tmin_c": 5.0})
+    clim_b = pd.concat([clim, pd.DataFrame(np.nan, index=["B"], columns=clim.columns)])
+    clim_b.loc["B"] = clim.mean(axis=0).to_numpy()          # what the fallback must produce
+    pred = climatology_persistence_predict(clim_b, other)
+    assert not np.isnan(pred).any()
+    # via the real code path: build a table where B is in the index but empty
+    t = pd.concat([train, train.assign(STATION="B", target_tmin_c=np.nan)])
+    clim2 = climatology_table(t, smooth=3)
+    assert not clim2.loc["B"].isna().any()
+    assert np.allclose(climatology_persistence_predict(clim2, other), pred, atol=1e-9)

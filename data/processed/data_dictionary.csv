@@ -1,0 +1,47 @@
+position,column,group,dtype,unit,use,description,missing_pct,min,max,notes
+1,STATION,identifier,string,,metadata,11-digit NOAA GSOD station ID (USAF + WBAN).,0.0,,,Read with dtype=str so it stays an ID.
+2,name,identifier,string,,metadata,"Station name from GSOD with the trailing ', IN' removed.",0.0,,,19 stations.
+3,role,design,string,,metadata,"Station role set in scripts/gsod_download.py: negative_control (fixed list: Patna, Kota, Gorakhpur, Nagpur), event_station (kept station with at least 3 nights <= 4 C in 10 or more winters), low_event (other kept stations).",0.0,,,Grouping only. Never a model feature.
+4,DATE,time,date,date,metadata,Feature day D. Each season starts on Nov 4 because lags 1 to 3 need three earlier days.,0.0,1990-11-04,2025-03-30,Last DATE is Mar 30 (its target day is Mar 31).
+5,target_date,time,date,date,metadata,"Day being predicted, DATE + 1.",0.0,1990-11-05,2025-03-31,Same station-season calendar.
+6,season,time,int,year,metadata,"Winter season id: calendar year of the November the season starts in (year if month >= 11, else year - 1).",0.0,1990,2024,Basis of the split.
+7,split,design,string,,metadata,"assign_split(season): train for season <= 2013, val for 2014 to 2017, test for 2018 and later.",0.0,,,"Temporal, no shuffling."
+8,tmin_c,raw weather,float,degC,feature,"Minimum temperature on DATE: GSOD MIN converted from Fahrenheit, rounded to 2 decimals.",0.0,-2.61,29.78,"May be a derived minimum, see today_min_derived."
+9,tmax_c,raw weather,float,degC,feature,Maximum temperature on DATE: GSOD MAX converted from Fahrenheit.,0.0,7.39,43.22,
+10,tmean_c,raw weather,float,degC,feature,Mean temperature on DATE: GSOD TEMP converted from Fahrenheit.,0.0,4.94,34.78,
+11,rh_mean_pct,derived weather,float,percent,feature,"Daily mean relative humidity, computed (not measured) from GSOD mean temperature and mean dew point with the Magnus formula (a=17.27, b=237.7), clipped to 0-100.",0.0,6.356,100.0,"Approximation, inherited by dew_point_c and the strict label."
+12,dew_point_c,derived weather,float,degC,feature,"Dew point computed from tmin_c and rh_mean_pct (Magnus, a=17.27, b=237.7). Omazic et al. 2024 form via features.dew_point_from_rh.",0.0,-23.173,21.311,
+13,dew_point_depression_c,derived weather,float,degC,feature,tmin_c - dew_point_c.,0.0,-0.0,37.085,
+14,diurnal_range_c,derived weather,float,degC,feature,tmax_c - tmin_c.,0.0,0.61,29.61,
+15,tmean_dewp_depression_c,derived weather,float,degC,feature,tmean_c minus GSOD's daily mean dew point (DEWP converted to Celsius).,0.0,0.0,38.83,The mean dew point itself is not a column.
+16,tmin_c_lag1,lag,float,degC,feature,tmin_c 1 calendar day(s) before DATE.,0.0,-2.61,29.22,"Computed after reindexing each station-season to the full Nov 1 to Mar 31 calendar, so a missing day gives NaN and the row is dropped."
+17,tmin_c_lag2,lag,float,degC,feature,tmin_c 2 calendar day(s) before DATE.,0.0,-2.61,29.22,"Computed after reindexing each station-season to the full Nov 1 to Mar 31 calendar, so a missing day gives NaN and the row is dropped."
+18,tmin_c_lag3,lag,float,degC,feature,tmin_c 3 calendar day(s) before DATE.,0.0,-2.39,29.22,"Computed after reindexing each station-season to the full Nov 1 to Mar 31 calendar, so a missing day gives NaN and the row is dropped."
+19,rh_mean_pct_lag1,lag,float,percent,feature,rh_mean_pct 1 calendar day(s) before DATE.,0.0,6.356,100.0,Same calendar rule as the tmin lags.
+20,rh_mean_pct_lag2,lag,float,percent,feature,rh_mean_pct 2 calendar day(s) before DATE.,0.0,6.356,100.0,Same calendar rule as the tmin lags.
+21,rh_mean_pct_lag3,lag,float,percent,feature,rh_mean_pct 3 calendar day(s) before DATE.,0.0,6.356,100.0,Same calendar rule as the tmin lags.
+22,tmin_c_roll3_min,rolling,float,degC,feature,Min of tmin_c over the 3 calendar days ending on DATE (DATE included).,0.0,-2.61,26.61,"min_periods=1, so a missing day inside the window is skipped."
+23,tmin_c_roll3_mean,rolling,float,degC,feature,Mean of tmin_c over the 3 calendar days ending on DATE (DATE included).,0.0,-2.057,27.26,"min_periods=1, so a missing day inside the window is skipped."
+24,tmin_c_roll3_max,rolling,float,degC,feature,Max of tmin_c over the 3 calendar days ending on DATE (DATE included).,0.0,-1.78,29.78,"min_periods=1, so a missing day inside the window is skipped."
+25,tmin_c_roll7_min,rolling,float,degC,feature,Min of tmin_c over the 7 calendar days ending on DATE (DATE included).,0.0,-2.61,24.89,"min_periods=1, so a missing day inside the window is skipped."
+26,tmin_c_roll7_mean,rolling,float,degC,feature,Mean of tmin_c over the 7 calendar days ending on DATE (DATE included).,0.0,-1.437,26.27,"min_periods=1, so a missing day inside the window is skipped."
+27,tmin_c_roll7_max,rolling,float,degC,feature,Max of tmin_c over the 7 calendar days ending on DATE (DATE included).,0.0,-0.39,29.78,"min_periods=1, so a missing day inside the window is skipped."
+28,rh_mean_pct_roll3_min,rolling,float,percent,feature,Min of rh_mean_pct over the 3 calendar days ending on DATE (DATE included).,0.0,6.356,100.0,"min_periods=1, so a missing day inside the window is skipped."
+29,rh_mean_pct_roll3_mean,rolling,float,percent,feature,Mean of rh_mean_pct over the 3 calendar days ending on DATE (DATE included).,0.0,9.716,100.0,"min_periods=1, so a missing day inside the window is skipped."
+30,rh_mean_pct_roll3_max,rolling,float,percent,feature,Max of rh_mean_pct over the 3 calendar days ending on DATE (DATE included).,0.0,10.914,100.0,"min_periods=1, so a missing day inside the window is skipped."
+31,rh_mean_pct_roll7_min,rolling,float,percent,feature,Min of rh_mean_pct over the 7 calendar days ending on DATE (DATE included).,0.0,6.356,100.0,"min_periods=1, so a missing day inside the window is skipped."
+32,rh_mean_pct_roll7_mean,rolling,float,percent,feature,Mean of rh_mean_pct over the 7 calendar days ending on DATE (DATE included).,0.0,11.619,100.0,"min_periods=1, so a missing day inside the window is skipped."
+33,rh_mean_pct_roll7_max,rolling,float,percent,feature,Max of rh_mean_pct over the 7 calendar days ending on DATE (DATE included).,0.0,16.589,100.0,"min_periods=1, so a missing day inside the window is skipped."
+34,tmin_c_roc1,trend,float,degC/day,feature,tmin_c - tmin_c_lag1.,0.0,-14.22,14.0,
+35,doy_sin,seasonal,float,,feature,sin(2*pi*day_of_year/365.25) of DATE.,0.0,-0.833,1.0,Cyclical day-of-year encoding.
+36,doy_cos,seasonal,float,,feature,cos(2*pi*day_of_year/365.25) of DATE.,0.0,0.023,1.0,Cyclical day-of-year encoding.
+37,slp_change_1d,pressure,float,hPa,feature (optional),Sea-level pressure (GSOD SLP) on DATE minus the day before. NaN if either day is missing.,18.22,-8.9,18.1,"Optional by design. Availability by station is very uneven: Amritsar 9%, Lucknow 17%, Jaipur 31%, Nagpur 45%."
+38,slp_change_3d,pressure,float,hPa,feature (optional),Sea-level pressure on DATE minus 3 days earlier. NaN if either day is missing.,18.36,-13.0,16.6,Same availability pattern as slp_change_1d. Station pressure (STP) is unusable in this extract (constant missing code).
+39,wdsp_ms,raw weather,float,m/s,feature (optional),Mean wind speed on DATE: GSOD WDSP in knots times 0.514444.,0.27,0.0,12.45,
+40,today_min_derived,quality flag,bool,bool,metadata,"True when GSOD flags tmin_c on DATE with MIN_ATTRIBUTES '*': the minimum was derived from the available observations, not taken from an explicit minimum report. Derived minima are warm-biased.",0.0,,,"Describes the feature day only: targets always come from explicit-minimum days. Kept as metadata, not in the model feature sets."
+41,target_tmin_c,target,float,degC,target,"Next day's tmin_c, kept only when that next day has an explicit (non-derived) minimum. Rows without one are dropped.",0.0,-2.61,27.5,Regression target.
+42,target_td_c,target,float,degC,target,Next day's dew point (from that day's Tmin and daily-mean RH). Used only by the strict label.,0.03,-23.173,21.311,Missing for 21 rows.
+43,label_le3,label,int,0/1,label,1 if target_tmin_c <= 3 (inclusive).,0.0,0,1,Sensitivity threshold.
+44,label_le4,label,int,0/1,label,1 if target_tmin_c <= 4 (inclusive).,0.0,0,1,Primary label. IMD plains Cold Wave criterion; Attri et al. 2020 frost day.
+45,label_le5,label,int,0/1,label,1 if target_tmin_c <= 5 (inclusive).,0.0,0,1,Sensitivity threshold.
+46,label_strict_le4,label,int,0/1,label,1 if target_tmin_c <= 4 AND target_td_c < 0 (Omazic et al. 2024 form).,0.0,0,1,0 when target_td_c is missing.
